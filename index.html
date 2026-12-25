@@ -1,0 +1,252 @@
+
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NOVA STORE</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b0b0b;color:#f7f3e9;font-family:Arial}
+header{padding:22px 7%;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #40351f}
+.logo{font-size:27px;letter-spacing:4px;color:#d6b66b;font-weight:bold}
+button{cursor:pointer;padding:12px 20px;border-radius:4px;font-weight:bold}
+.gold{background:#d6b66b;color:#111;border:0}
+.outline{background:transparent;border:1px solid #d6b66b;color:#d6b66b}
+.hero{text-align:center;padding:100px 15px;background:linear-gradient(135deg,#292315,#090909)}
+.hero small{color:#d6b66b;letter-spacing:4px}
+.hero h1{font-size:clamp(45px,8vw,85px);margin:20px}
+.hero span{color:#d6b66b}
+.hero p{color:#aaa}
+h2{text-align:center;margin:50px 0 25px}
+h2 span{color:#d6b66b}
+.products{padding:20px 7% 60px;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:24px}
+.product{background:#151515;border:1px solid #40351f;padding:13px}
+.product img{width:100%;height:220px;object-fit:contain;background:#222}
+.price{color:#d6b66b;font-size:20px}
+.product button{width:100%;margin-top:10px}
+.admin{background:#151515;border:1px solid #d6b66b;padding:25px;max-width:500px;margin:30px auto 60px;text-align:center}
+input{width:100%;padding:13px;margin:9px 0;background:#252525;color:white;border:1px solid #555}
+.cart{max-width:650px;margin:20px auto;padding:20px;background:#151515}
+.cart-item{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid #444}
+.total{text-align:center;color:#d6b66b;font-size:23px;margin:25px}
+footer{text-align:center;padding:30px;border-top:1px solid #40351f;color:#aaa}
+.note{font-size:13px;color:#aaa}
+</style>
+</head>
+<body>
+
+<header>
+<div class="logo">NOVA STORE</div>
+<button class="outline" onclick="goCart()">🛒 סל (<span id="count">0</span>)</button>
+</header>
+
+<section class="hero">
+<small>WELCOME TO NOVA</small>
+<h1>DISCOVER <span>YOUR STYLE.</span></h1>
+<p>איכות. יוקרה. סטייל.</p>
+<button class="gold" onclick="goProducts()">לצפייה במוצרים</button>
+</section>
+
+<h2>המוצרים <span>שלנו</span></h2>
+<div class="products" id="products"></div>
+
+<h2>ניהול <span>החנות</span></h2>
+<div class="admin">
+<h3>הוסף מוצר חדש</h3>
+<p class="note">העלה תמונה של מוצר שאתה מוכר</p>
+<input id="productName" placeholder="שם המוצר">
+<input id="productPrice" type="number" min="0.01" step="0.01" placeholder="מחיר בשקלים">
+<input id="productImage" type="file" accept="image/*">
+<button class="gold" onclick="addProduct()">+ פרסם מוצר</button>
+</div>
+
+<h2>סל <span>הקניות</span></h2>
+<div class="cart" id="cart">הסל שלך ריק</div>
+<div class="total" id="total">סה"כ: ₪0.00</div>
+
+<div style="text-align:center;margin-bottom:60px">
+<button class="gold" onclick="checkout()">המשך לתשלום</button>
+<p class="note">התשלום יופעל לאחר חיבור ספק סליקה מאובטח.</p>
+</div>
+
+<footer>
+<div class="logo">NOVA STORE</div>
+<p>Luxury is a choice.</p>
+<p>© 2026 NOVA STORE</p>
+</footer>
+
+<script>
+let products = load("nova_products",[]);
+let cart = load("nova_cart",[]);
+
+function load(key,fallback){
+try{
+let data=localStorage.getItem(key);
+return data?JSON.parse(data):fallback;
+}catch(e){return fallback;}
+}
+
+function save(){
+try{
+localStorage.setItem("nova_products",JSON.stringify(products));
+localStorage.setItem("nova_cart",JSON.stringify(cart));
+}catch(e){alert("אין מספיק מקום לשמירה. נסה תמונה קטנה יותר.");}
+}
+
+function renderProducts(){
+let area=document.getElementById("products");
+area.replaceChildren();
+
+if(products.length===0){
+let empty=document.createElement("p");
+empty.textContent="המוצרים שלנו יופיעו כאן בקרוב.";
+empty.style.color="#aaa";
+empty.style.textAlign="center";
+area.appendChild(empty);
+return;
+}
+
+products.forEach(p=>{
+let card=document.createElement("div");
+card.className="product";
+let img=document.createElement("img");
+img.src=p.image;
+let name=document.createElement("h3");
+name.textContent=p.name;
+let price=document.createElement("p");
+price.className="price";
+price.textContent="₪"+p.price.toFixed(2);
+let btn=document.createElement("button");
+btn.className="gold";
+btn.textContent="הוסף לסל";
+btn.onclick=()=>addToCart(p.id);
+card.append(img,name,price,btn);
+area.appendChild(card);
+});
+}
+
+function addProduct(){
+let name=document.getElementById("productName").value.trim();
+let price=Number(document.getElementById("productPrice").value);
+let file=document.getElementById("productImage").files[0];
+
+if(!name||!file||!Number.isFinite(price)||price<=0){
+alert("נא למלא את כל הפרטים");
+return;
+}
+
+if(!file.type.startsWith("image/")||file.size>1000000){
+alert("בחר תמונה בגודל של עד 1MB");
+return;
+}
+
+let reader=new FileReader();
+reader.onload=()=>{
+products.push({
+id:Date.now(),
+name,
+price,
+image:reader.result
+});
+save();
+renderProducts();
+document.getElementById("productName").value="";
+document.getElementById("productPrice").value="";
+document.getElementById("productImage").value="";
+alert("המוצר נוסף בהצלחה!");
+};
+reader.readAsDataURL(file);
+}
+
+function addToCart(id){
+let p=products.find(x=>x.id===id);
+if(!p)return;
+let item=cart.find(x=>x.id===id);
+if(item)item.quantity++;
+else cart.push({...p,quantity:1});
+save();
+renderCart();
+}
+
+function changeQuantity(id,change){
+let item=cart.find(x=>x.id===id);
+if(!item)return;
+item.quantity+=change;
+cart=cart.filter(x=>x.quantity>0);
+save();
+renderCart();
+}
+
+function removeItem(id){
+cart=cart.filter(x=>x.id!==id);
+save();
+renderCart();
+}
+
+function renderCart(){
+let area=document.getElementById("cart");
+area.replaceChildren();
+let total=0,count=0;
+
+if(cart.length===0){
+area.textContent="הסל שלך ריק";
+}
+
+cart.forEach(item=>{
+total+=item.price*item.quantity;
+count+=item.quantity;
+
+let row=document.createElement("div");
+row.className="cart-item";
+let info=document.createElement("span");
+info.textContent=item.name+" – ₪"+(item.price*item.quantity).toFixed(2);
+let controls=document.createElement("div");
+
+let minus=document.createElement("button");
+minus.className="outline";
+minus.textContent="−";
+minus.onclick=()=>changeQuantity(item.id,-1);
+
+let qty=document.createElement("span");
+qty.textContent=" "+item.quantity+" ";
+
+let plus=document.createElement("button");
+plus.className="outline";
+plus.textContent="+";
+plus.onclick=()=>changeQuantity(item.id,1);
+
+let remove=document.createElement("button");
+remove.className="outline";
+remove.textContent="הסר";
+remove.onclick=()=>removeItem(item.id);
+
+controls.append(minus,qty,plus,remove);
+row.append(info,controls);
+area.append(row);
+});
+
+document.getElementById("total").textContent="סה״כ: ₪"+total.toFixed(2);
+document.getElementById("count").textContent=count;
+}
+
+function checkout(){
+if(cart.length===0){
+alert("הסל ריק");
+return;
+}
+alert("התשלום עדיין לא מחובר. צריך לחבר שרת וספק סליקה מאובטח.");
+}
+
+function goProducts(){
+document.getElementById("products").scrollIntoView({behavior:"smooth"});
+}
+function goCart(){
+document.getElementById("cart").scrollIntoView({behavior:"smooth"});
+}
+
+renderProducts();
+renderCart();
+</script>
+</body>
+</html>
