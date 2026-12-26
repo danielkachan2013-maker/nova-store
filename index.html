@@ -1,591 +1,120 @@
-<!DOCTYPE html>
-<html lang="he" dir="rtl">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>NOVA STORE</title>
+from pathlib import Path
 
-<style>
-*{box-sizing:border-box}
-body{margin:0;background:#101010;color:#fff;font-family:Arial,sans-serif}
-header{height:76px;background:#080808;border-bottom:1px solid #b89545;display:flex;align-items:center;justify-content:space-between;padding:0 24px;position:sticky;top:0;z-index:5}
-.logo{font-size:27px;font-weight:bold;color:#d6b45c;letter-spacing:2px}
+path = Path("/mnt/data/nova-store-image-upload.html")
+html = path.read_text(encoding="utf-8")
+
+html = html.replace(
+'''header{padding:22px 7%;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #40351f}''',
+'''header{padding:22px 7%;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #40351f}
 .header-left{display:flex;align-items:center;gap:12px}
-button{cursor:pointer;border:0;border-radius:7px;padding:11px 16px;font-weight:bold;transition:.2s}
-button:hover{filter:brightness(1.15);transform:translateY(-1px)}
-button:disabled{opacity:.5;cursor:not-allowed}
-.gold{background:linear-gradient(135deg,#e2c36d,#b28a35);color:#111}
-.outline{background:transparent;border:1px solid #c5a34e;color:#d6b45c}
-.gear{width:39px;height:39px;padding:0;font-size:21px;border-radius:50%;background:#171717;color:#d6b45c;border:1px solid #c5a34e}
-main{max-width:1200px;margin:auto;padding:35px 24px}
-.hero{padding:35px 0 25px;border-bottom:1px solid #30291d}
-h1{font-size:35px;color:#d6b45c;margin:0 0 12px}
-.subtitle{color:#aaa;font-size:16px;margin:0}
-.section-title{color:#d6b45c;margin-top:30px}
-.products{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:22px;margin-top:25px}
-.product{background:#1a1a1a;border:1px solid #393126;border-radius:13px;overflow:hidden;transition:.2s}
-.product:hover{border-color:#c5a34e;transform:translateY(-3px)}
-.product img{width:100%;height:225px;object-fit:cover;background:#292929;display:block}
-.no-image{height:225px;display:flex;align-items:center;justify-content:center;color:#777;background:#222}
-.product-info{padding:17px}
-.product h3{margin:0 0 9px;font-size:19px}
-.price{color:#d6b45c;font-size:21px;font-weight:bold;margin:12px 0}
-.muted{color:#aaa;line-height:1.5}
-.empty{text-align:center;color:#aaa;padding:55px 10px;grid-column:1/-1}
-.modal-backdrop{position:fixed;inset:0;background:#000c;display:flex;align-items:center;justify-content:center;padding:15px;z-index:20}
-.hidden{display:none!important}
-.modal{background:#191919;border:1px solid #c5a34e;border-radius:14px;width:100%;max-width:570px;max-height:90vh;overflow:auto;padding:23px;box-shadow:0 15px 60px #000}
-.modal-head{display:flex;justify-content:space-between;align-items:center}
-.modal h2{color:#d6b45c;margin-top:0}
-.close{background:transparent;color:#fff;font-size:27px;padding:0 8px}
-input,textarea{width:100%;padding:12px;margin:7px 0 15px;background:#292929;color:#fff;border:1px solid #555;border-radius:7px;font-size:15px}
-input:focus,textarea:focus{outline:1px solid #c5a34e;border-color:#c5a34e}
-textarea{min-height:75px;resize:vertical}
-label{color:#d6b45c;font-size:14px}
-hr{border:0;border-top:1px solid #444;margin:22px 0}
-.status{color:#d6b45c;min-height:22px;font-size:14px;overflow-wrap:anywhere}
-.admin-product{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid #444}
-.admin-product span{overflow-wrap:anywhere}
-.small-btn{padding:8px 10px;margin:2px}
-.cart-line{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid #444}
-.cart-actions{display:flex;align-items:center;gap:7px}
-.quantity-btn{width:30px;height:30px;padding:0;background:#333;color:#d6b45c;border:1px solid #66542d}
-footer{text-align:center;color:#777;padding:35px;border-top:1px solid #292929;margin-top:40px}
-@media(max-width:550px){
- header{padding:0 13px}
- .logo{font-size:21px}
- main{padding:20px 14px}
- h1{font-size:28px}
- .products{grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:12px}
- .product img,.no-image{height:160px}
- .product-info{padding:12px}
-}
-</style>
-</head>
+.gear-button{width:42px;height:42px;padding:0;border-radius:50%;font-size:21px;background:transparent;border:1px solid #d6b66b;color:#d6b66b}
+.modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.78);display:flex;align-items:center;justify-content:center;padding:18px;z-index:1000}
+.modal-panel{width:min(500px,100%);max-height:90vh;overflow:auto;background:#151515;border:1px solid #d6b66b;padding:22px;position:relative}
+.modal-top{display:flex;justify-content:space-between;align-items:center}
+.close-button{background:transparent;color:#d6b66b;border:1px solid #d6b66b;padding:7px 12px}
+''')
 
-<body>
-
-<header>
+html = html.replace(
+'''<header>
+  <div class="logo">NOVA STORE</div>
+  <button class="outline" id="cartButton">🛒 סל (<span id="count">0</span>)</button>
+</header>''',
+'''<header>
   <div class="logo">NOVA STORE</div>
   <div class="header-left">
-    <button class="outline" onclick="openCart()">🛒 סל <span id="cartCount">0</span></button>
-    <button class="gear" id="settingsButton" title="הגדרות">⚙</button>
+    <button class="outline" id="cartButton">🛒 סל (<span id="count">0</span>)</button>
+    <button class="gear-button" id="settingsButton" aria-label="הגדרות" title="הגדרות">⚙</button>
   </div>
-</header>
+</header>''')
 
-<main>
-  <section class="hero">
-    <h1>ברוכים הבאים ל־NOVA STORE</h1>
-    <p class="subtitle">מוצרים נבחרים, חוויית קנייה פשוטה ונוחה.</p>
-  </section>
-
-  <h2 class="section-title">המוצרים שלנו</h2>
-  <div id="products" class="products">
-    <div class="empty">טוען מוצרים...</div>
-  </div>
-</main>
-
-<footer>NOVA STORE</footer>
-
-<!-- חלון מנהל -->
-<div id="adminModal" class="modal-backdrop hidden">
-  <div class="modal">
-    <div class="modal-head">
-      <h2>⚙ הגדרות וניהול</h2>
-      <button class="close" id="closeAdmin">×</button>
+start = html.index('<h2>ניהול <span>החנות</span></h2>')
+end = html.index('<h2>סל <span>הקניות</span></h2>')
+replacement = '''<div id="adminModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="הגדרות וניהול">
+  <div class="modal-panel">
+    <div class="modal-top">
+      <h3>⚙ הגדרות</h3>
+      <button class="close-button" id="closeSettingsButton">סגור ✕</button>
     </div>
+    <div class="admin">
+      <div id="loginArea">
+        <h3>כניסת מנהל</h3>
+        <input id="email" type="email" placeholder="כתובת אימייל" autocomplete="username">
+        <input id="password" type="password" placeholder="סיסמה" autocomplete="current-password">
+        <button class="gold" id="loginButton">התחבר</button>
+        <p class="note">כניסת מנהל בלבד.</p>
+      </div>
 
-    <div id="loginSection">
-      <p>כניסה לאזור המנהל</p>
-      <label>אימייל</label>
-      <input id="adminEmail" type="email" placeholder="כתובת האימייל שלך">
-      <label>סיסמה</label>
-      <input id="adminPassword" type="password" placeholder="הסיסמה שלך">
-      <button class="gold" id="loginButton">כניסת מנהל</button>
-      <p id="loginStatus" class="status"></p>
-    </div>
-
-    <div id="managerSection" class="hidden">
-      <p class="status">מחובר כמנהל</p>
-      <hr>
-      <h3 id="formTitle">הוספת מוצר חדש</h3>
-
-      <label>שם המוצר</label>
-      <input id="productName" placeholder="שם המוצר">
-
-      <label>מחיר בשקלים</label>
-      <input id="productPrice" type="number" min="0" step="0.01" placeholder="מחיר">
-
-      <label>תיאור המוצר</label>
-      <textarea id="productDescription" placeholder="תיאור המוצר"></textarea>
-
-      <label>תמונה מהמחשב</label>
-      <input id="productImageFile" type="file" accept="image/jpeg,image/png,image/webp">
-
-      <label>או קישור לתמונה</label>
-      <input id="productImageUrl" type="url" placeholder="https://...">
-
-      <button class="gold" id="saveProductButton">הוספת מוצר</button>
-      <button class="outline" id="cancelEditButton">ניקוי הטופס</button>
-      <p id="managerStatus" class="status"></p>
-
-      <hr>
-      <h3>המוצרים בחנות</h3>
-      <div id="adminProducts"></div>
-
-      <hr>
-      <button class="outline" id="logoutButton">התנתקות</button>
+      <div id="managerArea" class="hidden">
+        <h3>ניהול NOVA STORE</h3>
+        <p class="note">אתה מחובר כמנהל.</p>
+        <input id="productName" placeholder="שם המוצר">
+        <input id="productPrice" type="number" min="0.01" step="0.01" placeholder="מחיר בשקלים">
+        <p class="note">בחר תמונה מהמחשב או צילום מסך ששמרת. אפשר גם להדביק קישור.</p>
+        <input id="productImageFile" type="file" accept="image/jpeg,image/png,image/webp">
+        <img id="imagePreview" class="hidden" alt="תצוגה מקדימה של התמונה">
+        <input id="productImageUrl" type="url" placeholder="קישור לתמונה (אפשר להשאיר ריק)">
+        <button class="gold" id="saveProductButton">+ פרסם מוצר</button>
+        <button class="outline hidden" id="cancelEditButton">ביטול עריכה</button>
+        <button class="outline" id="logoutButton">התנתק</button>
+      </div>
+      <p class="status" id="adminStatus"></p>
     </div>
   </div>
 </div>
 
-<!-- סל קניות -->
-<div id="cartModal" class="modal-backdrop hidden">
-  <div class="modal">
-    <div class="modal-head">
-      <h2>🛒 סל הקניות</h2>
-      <button class="close" id="closeCart">×</button>
-    </div>
-    <div id="cartItems"></div>
-    <h3 id="cartTotal" class="price"></h3>
-    <p class="muted">בשלב זה אפשר להוסיף מוצרים לסל ולנהל אותו. מערכת רכישה ותשלום תתווסף בהמשך.</p>
-  </div>
-</div>
+'''
+html = html[:start] + replacement + html[end:]
 
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-
-<script>
-const firebaseConfig = {
-  apiKey: "AIzaSyAYIz50IWyYlEYEEMLx8G5-yxqkMxHndTA",
-  authDomain: "nova-store-f2959.firebaseapp.com",
-  projectId: "nova-store-f2959",
-  storageBucket: "nova-store-f2959.firebasestorage.app",
-  messagingSenderId: "241326951839",
-  appId: "1:241326951839:web:d8d35f0d5e8168384281aa",
-  measurementId: "G-R8VDG899FM"
-};
-
-const ADMIN_UID = "oIdr3DF1tTQuOKnOvnk8nsIVe1u2";
-
-firebase.initializeApp(firebaseConfig);
-const auth = firebase.auth();
-const db = firebase.firestore();
-
-let isAdmin = false;
-let productsList = [];
-let editingProductId = null;
-
-let cart = [];
-try {
-  cart = JSON.parse(localStorage.getItem("nova_cart") || "[]");
-  if (!Array.isArray(cart)) cart = [];
-} catch {
-  cart = [];
-}
-
-const $ = id => document.getElementById(id);
-
-function escapeHTML(value) {
-  return String(value ?? "").replace(/[&<>"']/g, char => ({
-    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
-  })[char]);
-}
-
-function status(id, message) {
-  $(id).textContent = message;
-}
-
-/* פתיחת חלונות */
-function openSettings() {
+# Add modal interactions immediately after helper declarations.
+needle = '''function setStatus(message){ $("adminStatus").textContent = message; }'''
+html = html.replace(
+needle,
+'''function setStatus(message){ $("adminStatus").textContent = message; }
+function openSettings(){
   $("adminModal").classList.remove("hidden");
+  if(isAdmin){
+    $("loginArea").classList.add("hidden");
+    $("managerArea").classList.remove("hidden");
+  }else{
+    $("loginArea").classList.remove("hidden");
+    $("managerArea").classList.add("hidden");
+  }
 }
-function closeSettings() {
-  $("adminModal").classList.add("hidden");
-}
-$("settingsButton").addEventListener("click", openSettings);
-$("closeAdmin").addEventListener("click", closeSettings);
-
-$("adminModal").addEventListener("click", e => {
-  if (e.target === $("adminModal")) closeSettings();
+function closeSettings(){ $("adminModal").classList.add("hidden"); }
+$("settingsButton").addEventListener("click",openSettings);
+$("closeSettingsButton").addEventListener("click",closeSettings);
+$("adminModal").addEventListener("click",event=>{
+  if(event.target === $("adminModal")) closeSettings();
 });
-$("cartModal").addEventListener("click", e => {
-  if (e.target === $("cartModal")) $("cartModal").classList.add("hidden");
-});
-document.addEventListener("keydown", e => {
-  if (e.key === "Escape") {
-    closeSettings();
-    $("cartModal").classList.add("hidden");
+document.addEventListener("keydown",event=>{
+  if(event.key === "Escape") closeSettings();
+});'''
+)
+
+# Hide admin panel after successful logout; update modal view on auth state.
+html = html.replace(
+'''  $("loginArea").classList.toggle("hidden",isAdmin);
+  $("managerArea").classList.toggle("hidden",!isAdmin);
+  renderProducts();''',
+'''  $("loginArea").classList.toggle("hidden",isAdmin);
+  $("managerArea").classList.toggle("hidden",!isAdmin);
+  if(!$("adminModal").classList.contains("hidden")){
+    $("loginArea").classList.toggle("hidden",isAdmin);
+    $("managerArea").classList.toggle("hidden",!isAdmin);
   }
-});
-
-/* התחברות לחשבון הקיים */
-$("loginButton").addEventListener("click", async () => {
-  const email = $("adminEmail").value.trim();
-  const password = $("adminPassword").value;
-
-  if (!email || !password) {
-    status("loginStatus", "נא למלא אימייל וסיסמה.");
-    return;
-  }
-
-  $("loginButton").disabled = true;
-  status("loginStatus", "מתחבר...");
-
-  try {
-    const result = await auth.signInWithEmailAndPassword(email, password);
-
-    if (result.user.uid !== ADMIN_UID) {
-      await auth.signOut();
-      status("loginStatus", "החשבון הזה אינו חשבון המנהל המורשה.");
-    }
-  } catch (error) {
-    console.error("Firebase login error:", error);
-    status("loginStatus", "שגיאה: " + (error.code || error.message));
-  } finally {
-    $("loginButton").disabled = false;
-  }
-});
-
-/* מצב משתמש והרשאות */
-auth.onAuthStateChanged(user => {
-  isAdmin = !!user && user.uid === ADMIN_UID;
-
-  $("loginSection").classList.toggle("hidden", isAdmin);
-  $("managerSection").classList.toggle("hidden", !isAdmin);
-
-  if (isAdmin) {
-    status("loginStatus", "");
-    renderAdminProducts();
-  } else {
-    $("adminPassword").value = "";
-  }
-});
-
-$("logoutButton").addEventListener("click", async () => {
-  await auth.signOut();
-  resetProductForm();
-  status("loginStatus", "התנתקת בהצלחה.");
-});
-
-/* טעינת המוצרים הקיימים מ-Firestore */
-db.collection("products").onSnapshot(snapshot => {
-  productsList = snapshot.docs.map(doc => ({
-    id: doc.id,
-    ...doc.data()
-  }));
-
-  renderProducts();
-  if (isAdmin) renderAdminProducts();
-}, error => {
-  console.error("Products loading error:", error);
-  $("products").innerHTML =
-    '<div class="empty">לא הצלחנו לטעון מוצרים. בדוק את הגדרות Firestore.</div>';
-});
-
-/* הצגת מוצרים */
-function renderProducts() {
-  const container = $("products");
-
-  if (!productsList.length) {
-    container.innerHTML = '<div class="empty">עדיין לא נוספו מוצרים לחנות.</div>';
-    return;
-  }
-
-  container.innerHTML = productsList.map(product => {
-    const name = product.name || product.title || "מוצר";
-    const image = product.image || product.imageUrl || "";
-    const price = Number(product.price || 0);
-
-    return `
-      <article class="product">
-        ${image
-          ? `<img src="${escapeHTML(image)}" alt="${escapeHTML(name)}">`
-          : `<div class="no-image">אין תמונה</div>`}
-        <div class="product-info">
-          <h3>${escapeHTML(name)}</h3>
-          <p class="muted">${escapeHTML(product.description || "")}</p>
-          <div class="price">${price.toLocaleString("he-IL")} ₪</div>
-          <button class="gold" onclick="addToCart('${product.id}')">הוספה לסל</button>
-        </div>
-      </article>
-    `;
-  }).join("");
-}
-
-/* דחיסת תמונות לפני שמירה ב-Firestore */
-function compressImage(file) {
-  return new Promise((resolve, reject) => {
-    if (!file || !["image/jpeg","image/png","image/webp"].includes(file.type)) {
-      reject(new Error("יש לבחור תמונת JPG, PNG או WEBP."));
-      return;
-    }
-
-    const reader = new FileReader();
-
-    reader.onload = () => {
-      const img = new Image();
-
-      img.onload = () => {
-        const canvas = document.createElement("canvas");
-        const scale = Math.min(1, 850 / Math.max(img.width, img.height));
-
-        canvas.width = Math.round(img.width * scale);
-        canvas.height = Math.round(img.height * scale);
-
-        canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
-
-        let quality = 0.75;
-        let result = canvas.toDataURL("image/jpeg", quality);
-
-        while (result.length > 420000 && quality > 0.3) {
-          quality -= 0.1;
-          result = canvas.toDataURL("image/jpeg", quality);
-        }
-
-        if (result.length > 420000) {
-          reject(new Error("התמונה גדולה מדי. נסה תמונה קטנה יותר."));
-        } else {
-          resolve(result);
-        }
-      };
-
-      img.onerror = () => reject(new Error("לא ניתן לפתוח את התמונה."));
-      img.src = reader.result;
-    };
-
-    reader.onerror = () => reject(new Error("לא ניתן לקרוא את הקובץ."));
-    reader.readAsDataURL(file);
-  });
-}
-
-/* שמירת מוצר */
-$("saveProductButton").addEventListener("click", async () => {
-  if (!isAdmin) {
-    status("managerStatus", "אין הרשאת מנהל.");
-    return;
-  }
-
-  const name = $("productName").value.trim();
-  const priceText = $("productPrice").value;
-  const price = Number(priceText);
-  const description = $("productDescription").value.trim();
-  const imageUrl = $("productImageUrl").value.trim();
-  const file = $("productImageFile").files[0];
-
-  if (!name || priceText === "" || !Number.isFinite(price) || price < 0) {
-    status("managerStatus", "נא למלא שם ומחיר תקין.");
-    return;
-  }
-
-  const button = $("saveProductButton");
-  button.disabled = true;
-  status("managerStatus", "שומר מוצר...");
-
-  try {
-    let image = imageUrl;
-
-    if (file) image = await compressImage(file);
-
-    if (image && !image.startsWith("data:image/") &&
-        !/^https:\/\//i.test(image)) {
-      throw new Error("קישור לתמונה חייב להתחיל ב-https://");
-    }
-
-    const data = {
-      name,
-      price,
-      description,
-      image,
-      updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-    };
-
-    if (editingProductId) {
-      await db.collection("products").doc(editingProductId).update(data);
-      status("managerStatus", "המוצר עודכן בהצלחה.");
-    } else {
-      data.createdAt = firebase.firestore.FieldValue.serverTimestamp();
-      await db.collection("products").add(data);
-      status("managerStatus", "המוצר נוסף בהצלחה.");
-    }
-
-    resetProductForm();
-  } catch (error) {
-    console.error("Save product error:", error);
-    status("managerStatus", error.message || "שגיאה בשמירת המוצר.");
-  } finally {
-    button.disabled = false;
-  }
-});
-
-function resetProductForm() {
-  editingProductId = null;
-  $("productName").value = "";
-  $("productPrice").value = "";
-  $("productDescription").value = "";
-  $("productImageUrl").value = "";
-  $("productImageFile").value = "";
-  $("formTitle").textContent = "הוספת מוצר חדש";
-  $("saveProductButton").textContent = "הוספת מוצר";
-}
-
-$("cancelEditButton").addEventListener("click", resetProductForm);
-
-/* עריכת מוצר */
-function editProduct(id) {
-  if (!isAdmin) return;
-
-  const product = productsList.find(p => p.id === id);
-  if (!product) return;
-
-  editingProductId = id;
-  $("productName").value = product.name || product.title || "";
-  $("productPrice").value = product.price ?? "";
-  $("productDescription").value = product.description || "";
-
-  const image = product.image || product.imageUrl || "";
-  $("productImageUrl").value = image.startsWith("data:") ? "" : image;
-  $("productImageFile").value = "";
-
-  $("formTitle").textContent = "עריכת מוצר";
-  $("saveProductButton").textContent = "שמירת שינויים";
-  status("managerStatus", "ערוך את הפרטים ולחץ שמירת שינויים.");
-}
-
-/* מחיקת מוצר */
-async function deleteProduct(id) {
-  if (!isAdmin) return;
-
-  const product = productsList.find(p => p.id === id);
-  if (!product) return;
-
-  if (!confirm("למחוק את המוצר " + (product.name || "זה") + "?")) return;
-
-  try {
-    await db.collection("products").doc(id).delete();
-    status("managerStatus", "המוצר נמחק.");
-  } catch (error) {
-    console.error(error);
-    status("managerStatus", "לא ניתן למחוק את המוצר.");
-  }
-}
-
-/* רשימת מוצרים באזור המנהל */
-function renderAdminProducts() {
-  if (!isAdmin) return;
-
-  const container = $("adminProducts");
-
-  if (!productsList.length) {
-    container.innerHTML = '<p class="muted">אין עדיין מוצרים.</p>';
-    return;
-  }
-
-  container.innerHTML = productsList.map(product => `
-    <div class="admin-product">
-      <span>${escapeHTML(product.name || product.title || "מוצר")}</span>
-      <div>
-        <button class="outline small-btn" onclick="editProduct('${product.id}')">עריכה</button>
-        <button class="outline small-btn" onclick="deleteProduct('${product.id}')">מחיקה</button>
-      </div>
-    </div>
-  `).join("");
-}
-
-/* סל קניות */
-function saveCart() {
-  localStorage.setItem("nova_cart", JSON.stringify(cart));
-  updateCartCount();
-}
-
-function updateCartCount() {
-  $("cartCount").textContent =
-    cart.reduce((sum, item) => sum + Number(item.quantity || 0), 0);
-}
-
-function addToCart(id) {
-  const product = productsList.find(p => p.id === id);
-  if (!product) return;
-
-  const existing = cart.find(item => item.id === id);
-
-  if (existing) {
-    existing.quantity++;
-  } else {
-    cart.push({
-      id,
-      name: product.name || product.title || "מוצר",
-      price: Number(product.price || 0),
-      quantity: 1
-    });
-  }
-
-  saveCart();
-}
-
-function changeQuantity(id, amount) {
-  const item = cart.find(p => p.id === id);
-  if (!item) return;
-
-  item.quantity += amount;
-
-  if (item.quantity <= 0) {
-    cart = cart.filter(p => p.id !== id);
-  }
-
-  saveCart();
-  renderCart();
-}
-
-function removeFromCart(id) {
-  cart = cart.filter(item => item.id !== id);
-  saveCart();
-  renderCart();
-}
-
-function openCart() {
-  renderCart();
-  $("cartModal").classList.remove("hidden");
-}
-
-function renderCart() {
-  const container = $("cartItems");
-
-  if (!cart.length) {
-    container.innerHTML = '<div class="empty">סל הקניות ריק.</div>';
-    $("cartTotal").textContent = "";
-    return;
-  }
-
-  container.innerHTML = cart.map(item => `
-    <div class="cart-line">
-      <div>
-        <strong>${escapeHTML(item.name)}</strong>
-        <div class="muted">${Number(item.price).toLocaleString("he-IL")} ₪ ליחידה</div>
-        <div class="cart-actions">
-          <button class="quantity-btn" onclick="changeQuantity('${item.id}',-1)">−</button>
-          <span>${item.quantity}</span>
-          <button class="quantity-btn" onclick="changeQuantity('${item.id}',1)">+</button>
-        </div>
-      </div>
-      <button class="outline small-btn" onclick="removeFromCart('${item.id}')">הסרה</button>
-    </div>
-  `).join("");
-
-  const total = cart.reduce(
-    (sum, item) => sum + Number(item.price) * Number(item.quantity), 0
-  );
-
-  $("cartTotal").textContent = "סה״כ: " + total.toLocaleString("he-IL") + " ₪";
-}
-
-$("closeCart").addEventListener("click", () => {
-  $("cartModal").classList.add("hidden");
-});
-
-updateCartCount();
-</script>
-
-</body>
-</html>
+  renderProducts();'''
+)
+
+# After logout, keep settings open to show login, but do not expose the form elsewhere.
+html = html.replace(
+'''  setStatus("התנתקת מהחשבון.");
+  clearForm();''',
+'''  setStatus("התנתקת מהחשבון.");
+  clearForm();
+  $("loginArea").classList.remove("hidden");
+  $("managerArea").classList.add("hidden");'''
+)
+
+new_path = Path("/mnt/data/nova-store-settings-button.html")
+new_path.write_text(html, encoding="utf-8")
+print(f"נוצר קובץ מעודכן: {new_path} ({len(html)} תווים)")
